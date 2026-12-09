@@ -1,0 +1,20 @@
+/target/
+*.exe
+*.dll
+*.pdb
+
+# Benchmark artifacts
+*.pgn
+*.epd
+config.json
+match.log
+
+# Rust/IDE
+**/*.rs.bk
+.vscode/
+.idea/
+*.iml
+
+# OS files
+.DS_Store
+Thumbs.db
