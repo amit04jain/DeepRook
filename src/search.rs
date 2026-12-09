@@ -35,6 +35,16 @@ pub struct Analysis {
 
 pub struct Engine;
 
+fn should_reduce_lmr(
+    depth: u8,
+    move_index: usize,
+    in_check: bool,
+    quiet: bool,
+    child_depth: u8,
+) -> bool {
+    !in_check && quiet && depth >= 3 && move_index >= 4 && child_depth >= 2
+}
+
 fn legal(board: &Board) -> Vec<Move> {
     let mut list = Vec::with_capacity(48);
     board.generate_moves(|moves| {
@@ -131,6 +141,7 @@ impl Search<'_> {
         let mut line = Vec::new();
         let mut best_move = None;
         let mut first_move = true;
+        let mut move_index = 0;
         for candidate in moves {
             let quiet =
                 candidate.promotion.is_none() && order::capture(&board, candidate).is_none();
@@ -144,11 +155,38 @@ impl Search<'_> {
             let child = if first_move {
                 self.visit(game, child_depth, ply + 1, -beta, -alpha, &mut line)
             } else {
+                let reduced = should_reduce_lmr(depth, move_index, in_check, quiet, child_depth);
+                let probe_depth = if reduced {
+                    child_depth - 1
+                } else {
+                    child_depth
+                };
                 let mut probe =
-                    self.visit(game, child_depth, ply + 1, -alpha - 1, -alpha, &mut line);
+                    self.visit(game, probe_depth, ply + 1, -alpha - 1, -alpha, &mut line);
                 if let Some(probe_score) = probe {
-                    if -probe_score > alpha && -probe_score < beta {
-                        probe = self.visit(game, child_depth, ply + 1, -beta, -alpha, &mut line);
+                    if -probe_score > alpha {
+                        if reduced {
+                            probe = self.visit(
+                                game,
+                                child_depth,
+                                ply + 1,
+                                -alpha - 1,
+                                -alpha,
+                                &mut line,
+                            );
+                        }
+                        if let Some(researched) = probe {
+                            if -researched > alpha && -researched < beta {
+                                probe = self.visit(
+                                    game,
+                                    child_depth,
+                                    ply + 1,
+                                    -beta,
+                                    -alpha,
+                                    &mut line,
+                                );
+                            }
+                        }
                     }
                 }
                 probe
@@ -156,6 +194,7 @@ impl Search<'_> {
             game.pop();
             let score = -child?;
             first_move = false;
+            move_index += 1;
             if score > alpha {
                 alpha = score;
                 best_move = Some(candidate);
@@ -265,6 +304,15 @@ impl Engine {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn lmr_only_reduces_late_quiet_moves() {
+        assert!(should_reduce_lmr(4, 4, false, true, 3));
+        assert!(!should_reduce_lmr(2, 4, false, true, 1));
+        assert!(!should_reduce_lmr(4, 4, true, true, 3));
+        assert!(!should_reduce_lmr(4, 4, false, false, 3));
+        assert!(!should_reduce_lmr(4, 3, false, true, 3));
+    }
     fn analyze(fen: &str) -> Analysis {
         Engine::analyze(
             &Game::from_fen(fen).unwrap(),

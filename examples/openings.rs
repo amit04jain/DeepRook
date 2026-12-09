@@ -1,4 +1,4 @@
-use chess_engine::Game;
+use deep_rook::Game;
 
 fn main() {
     for white in [

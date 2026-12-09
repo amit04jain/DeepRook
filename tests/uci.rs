@@ -5,7 +5,7 @@ use std::{
 
 #[test]
 fn responds_during_search_and_restarts() {
-    let mut child = Command::new(env!("CARGO_BIN_EXE_chess_engine"))
+    let mut child = Command::new(env!("CARGO_BIN_EXE_deep_rook"))
         .stdin(Stdio::piped())
         .stdout(Stdio::piped())
         .spawn()
@@ -21,7 +21,7 @@ fn responds_during_search_and_restarts() {
         .filter_map(|line| line.strip_prefix("bestmove "))
         .collect();
     assert_eq!(best.len(), 2);
-    let mut game = chess_engine::Game::default();
+    let mut game = deep_rook::Game::default();
     game.play_uci("e2e4").unwrap();
     game.play_uci(best[0]).unwrap();
     assert_eq!(best[1], "0000");

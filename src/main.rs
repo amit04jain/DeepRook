@@ -1,5 +1,5 @@
-use chess_engine::{uci, Engine, Game, Score};
 use cozy_chess::util;
+use deep_rook::{uci, Engine, Game, Score};
 use std::{
     io::{self, BufRead},
     sync::{

@@ -15,6 +15,7 @@ Elo list, and NNUE and multithreaded search are planned rather than implemented.
 - Iterative deepening
 - Quiescence search
 - Principal variation search
+- Late move reductions with full-depth re-search
 - Check extensions
 - Transposition table with exact/lower/upper bounds
 - Mate-score ply normalization
@@ -44,7 +45,7 @@ examples/openings.rs       # Deterministic benchmark opening generator
 The public Rust API remains:
 
 ```rust
-use chess_engine::{Analysis, Engine, Game, Limits, Score};
+use deep_rook::{Analysis, Engine, Game, Limits, Score};
 ```
 
 ## Run on Windows
@@ -54,7 +55,7 @@ With a stable Rust toolchain and a working native linker:
 ```powershell
 cargo test --release --locked
 cargo build --release --locked
-.\target\release\chess_engine.exe
+.\target\release\deep_rook.exe
 ```
 
 Enter these UCI commands, then wait for `bestmove` before sending `quit`:
@@ -73,7 +74,7 @@ Supported search limits: `depth`, `nodes`, `movetime`, side clocks and increment
 ## Call from Rust
 
 ```rust
-use chess_engine::{Engine, Game, Limits};
+use deep_rook::{Engine, Game, Limits};
 use std::{sync::atomic::AtomicBool, time::Duration};
 
 let mut game = Game::default();
@@ -118,7 +119,7 @@ confidence interval.
 
 ## Roadmap
 
-- Late move reductions and additional pruning techniques
+- Additional pruning techniques and aspiration windows
 - Separate PVS, LMR, and quiescence modules
 - Improved pawn, king-safety, passed-pawn, and endgame evaluation
 - Internal bitboard move generation
