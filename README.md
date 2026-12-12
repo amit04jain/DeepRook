@@ -20,10 +20,16 @@ Elo list, and NNUE and multithreaded search are planned rather than implemented.
 - Transposition table with exact/lower/upper bounds
 - Mate-score ply normalization
 - TT, capture, killer, history, check, and root-move ordering
-- Handcrafted material and piece-square evaluation
+- Handcrafted material, piece-square, and mobility evaluation
 - Threefold repetition and halfmove draw handling
 - Perft, search, evaluation, and UCI integration tests
 - FastChess benchmark script for Windows
+
+The evaluator rewards knights, bishops, and rooks for squares they can reach
+that are neither occupied by friendly pieces nor attacked by enemy pawns.
+For example, opening a bishop's diagonal can improve the score even when the
+bishop stays on its original square. This estimates activity; the search still
+checks legality and tactics.
 
 ## Architecture
 
